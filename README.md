@@ -1,5 +1,7 @@
 # Manchester City FC: Independent Commission Decision Analysis
 
+**Interactive Dashboard:** [Open the dashboard](https://sandalsoft.github.io/man-city-pl-commission-decision-analysis/) (or view [index.html](https://github.com/sandalsoft/man-city-pl-commission-decision-analysis/blob/master/index.html))
+
 **Source Document:** [Full Decision of the Independent Commission regarding MCFC (with appendices), dated 18 September 2026, Redacted](https://resources.premierleague.pulselive.com/premierleague/document/2026/12/06/9f3a0227-73b1-4456-8bba-c0b28e09bbfb/Full-decision-of-independent-Commission-regarding-MCFC-with-appendices-dated-18.09.26-Redacted.pdf)
 
 **Published by Premier League:** 6 December 2026  
