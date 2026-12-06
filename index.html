@@ -3,172 +3,288 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MCFC Independent Commission Decision Dashboard</title>
+  <title>MCFC Commission Decision · Canvas</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --city-blue: #6CABDD;
+      --city: #6CABDD;
       --city-dark: #1C2C5B;
       --city-light: #98C5E9;
-      --accent: #FFD700;
-      --danger: #E74C3C;
-      --success: #27AE60;
-      --warning: #F39C12;
-      --bg: #0F172A;
-      --card: #1E293B;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      --success: #10B981;
+      --bg: #0B1220;
+      --surface: #151E2E;
+      --surface-2: #1E293B;
       --text: #F1F5F9;
       --muted: #94A3B8;
+      --border: #2D3A4F;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      padding: 1.5rem;
+      min-height: 100vh;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
     header {
-      text-align: center;
-      margin-bottom: 2rem;
-      padding-bottom: 1rem;
-      border-bottom: 2px solid var(--city-blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
     }
-    h1 { font-size: 2rem; color: var(--city-blue); margin-bottom: 0.5rem; }
-    .subtitle { color: var(--muted); font-size: 1rem; }
-    .status-badges {
-      display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0;
+    .title-block h1 { font-size: 1.6rem; color: var(--city); letter-spacing: -0.02em; }
+    .title-block p { color: var(--muted); font-size: 0.85rem; margin-top: 0.2rem; }
+    .status-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .pill {
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
     }
-    .badge {
-      padding: 0.5rem 1rem; border-radius: 9999px; font-weight: 600; font-size: 0.9rem;
+    .pill-red { background: var(--danger); color: white; }
+    .pill-amber { background: var(--warning); color: #111; }
+    .pill-slate { background: #475569; color: white; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
     }
-    .badge-guilty { background: var(--danger); color: white; }
-    .badge-appeal { background: var(--warning); color: #1a1a1a; }
-    .badge-sanctions { background: var(--muted); color: var(--bg); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
-    .card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 1.5rem;
-      border: 1px solid #334155;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    @media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .metrics { grid-template-columns: 1fr; } }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.2rem;
     }
-    .card h3 { color: var(--city-light); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
-    .metric { font-size: 2rem; font-weight: 700; color: var(--city-blue); }
-    .metric-sub { color: var(--muted); font-size: 0.85rem; }
-    .section { margin: 2.5rem 0; }
-    .section h2 { color: var(--city-blue); border-left: 4px solid var(--city-blue); padding-left: 1rem; margin-bottom: 1rem; }
-    ul { padding-left: 1.5rem; }
-    li { margin: 0.5rem 0; }
+    .metric .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .metric .value { font-size: 1.65rem; font-weight: 700; color: var(--city); margin: 0.3rem 0 0.15rem; }
+    .metric .sub { font-size: 0.75rem; color: var(--muted); }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 1000px) { .main-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+    .panel h2 { font-size: 1rem; margin-bottom: 0.9rem; color: var(--city-light); }
     .bottom-line {
-      background: linear-gradient(135deg, var(--city-dark), #0F172A);
-      border: 1px solid var(--city-blue);
-      border-radius: 12px;
-      padding: 1.5rem;
-      margin: 2rem 0;
+      background: linear-gradient(135deg, rgba(108,171,221,0.08), transparent);
+      border-left: 3px solid var(--city);
+      padding: 0.9rem 1rem;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.92rem;
+      line-height: 1.55;
     }
-    .footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #334155; }
-    a { color: var(--city-light); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .link-card { text-align: center; }
-    .link-card a { display: inline-block; background: var(--city-blue); color: var(--city-dark); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; margin-top: 0.5rem; }
-    .link-card a:hover { background: var(--city-light); }
+    .tabs {
+      display: flex;
+      gap: 0.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 0.55rem 0.9rem;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .tab.active { color: var(--city); border-bottom-color: var(--city); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .item {
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .item:last-child { border-bottom: none; }
+    .item strong { color: var(--city-light); }
+    .warning-box {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    canvas { max-height: 260px; }
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.72rem;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .link-btn {
+      display: inline-block;
+      margin-top: 0.75rem;
+      padding: 0.45rem 0.9rem;
+      background: var(--city);
+      color: var(--city-dark);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="app">
     <header>
-      <h1>Manchester City FC</h1>
-      <p class="subtitle">Independent Commission Decision Dashboard</p>
-      <p class="subtitle">Full Decision published 6 December 2026 | Dated 18 September 2026 | 958 pages</p>
-      <div class="status-badges">
-        <span class="badge badge-guilty">Findings: 114 of 115 Charges Proven</span>
-        <span class="badge badge-appeal">Appeal Pending (Decision Early 2027)</span>
-        <span class="badge badge-sanctions">Sanctions: Not Yet Decided</span>
+      <div class="title-block">
+        <h1>Manchester City FC · Commission Decision</h1>
+        <p>Independent Commission · Published 6 Dec 2026 · Decision 18 Sep 2026 · 958 pages</p>
+      </div>
+      <div class="status-row">
+        <span class="pill pill-red">114 / 115 Proven</span>
+        <span class="pill pill-amber">Appeal Pending</span>
+        <span class="pill pill-slate">Sanctions Pending</span>
       </div>
     </header>
 
-    <div class="grid">
-      <div class="card">
-        <h3>Total Recorded as Commercial Revenue</h3>
-        <div class="metric">~£950m</div>
-        <div class="metric-sub">From AD Sponsorships (2009–18)</div>
+    <div class="metrics">
+      <div class="metric">
+        <div class="label">Recorded Commercial Revenue</div>
+        <div class="value">~£950m</div>
+        <div class="sub">AD sponsorships 2009–18</div>
       </div>
-      <div class="card">
-        <h3>True Base Fees (Genuine)</h3>
-        <div class="metric">£119m</div>
-        <div class="metric-sub">Paid by sponsors</div>
+      <div class="metric">
+        <div class="label">True Base Fees</div>
+        <div class="value">£119m</div>
+        <div class="sub">Actually paid by sponsors</div>
       </div>
-      <div class="card">
-        <h3>Disguised Owner Funding</h3>
-        <div class="metric">£831m</div>
-        <div class="metric-sub">Tagged Sums paid by ADUG</div>
+      <div class="metric">
+        <div class="label">Disguised Owner Funding</div>
+        <div class="value">£831m</div>
+        <div class="sub">Tagged Sums from ADUG</div>
       </div>
-      <div class="card">
-        <h3>Total Distortion</h3>
-        <div class="metric">>£900m</div>
-        <div class="metric-sub">Inflated revenue / understated costs</div>
-      </div>
-    </div>
-
-    <div class="bottom-line">
-      <h2 style="margin-bottom: 0.75rem; border: none; padding: 0;">Bottom Line</h2>
-      <p>Manchester City was found to have run a sustained “Disguised Funding Scheme” of sham sponsorship contracts. Owner funding was booked as commercial revenue, allowing the club to substantially exceed Premier League Profitability & Sustainability Rules and UEFA Financial Fair Play limits over nine seasons. The Commission rejected the club’s explanations and found key senior figures gave false or dishonest evidence. No sanctions have been imposed; the club has appealed.</p>
-    </div>
-
-    <div class="section">
-      <h2>6-Bullet-Point Summary</h2>
-      <ul>
-        <li>Independent Commission found all financial-rule charges and the majority of non-cooperation charges proven (114 of 115; only Charge 4(B) not proven) across 2009/10–2017/18.</li>
-        <li>“Disguised Funding Scheme”: Abu Dhabi sponsorship agreements were shams. Sponsors paid only Base Fees (~£119m); ADUG paid Tagged Sums (~£831m). Club recorded ~£950m as commercial revenue.</li>
-        <li>Artificial inflation of revenues and understatement of costs exceeded £900 million, producing substantial breaches of PL and UEFA financial rules.</li>
-        <li>Key individuals (including City Football Group CEO Ferran Soriano and board member Simon Pearce) gave false, dishonest, or misleading evidence. Pearce directed the scheme; Soriano was in the circle of trust.</li>
-        <li>Commission rejected the club’s alternative explanations (including the later “CPC Explanation”) as false and found concerted efforts to conceal the true position from auditors, the Premier League, and UEFA.</li>
-        <li>No sanctions or punishments have been imposed. This is a liability decision only. Appeal is pending; sanctions hearing will follow separately.</li>
-      </ul>
-    </div>
-
-    <div class="section">
-      <h2>Damages / Punishment</h2>
-      <div class="card">
-        <p><strong>None decided or imposed in this decision.</strong></p>
-        <p>The document covers liability (the Charges) only. The Premier League has stated that the issue of sanction will be addressed later in a separate private hearing with the same independent Commission. Potential future sanctions could include points deductions, fines, or other measures, but nothing has been determined. There is no damages award in this regulatory process.</p>
+      <div class="metric">
+        <div class="label">Total Distortion</div>
+        <div class="value">>£900m</div>
+        <div class="sub">Inflated revenue / understated costs</div>
       </div>
     </div>
 
-    <div class="section">
-      <h2>Key Implications</h2>
-      <div class="grid">
-        <div class="card">
-          <h3>Competitive Integrity</h3>
-          <p>If findings stand and significant sanctions follow (especially points deductions), past title races, European qualification, and the current competitive landscape could be affected. Scale is unprecedented.</p>
+    <div class="main-grid">
+      <div class="panel">
+        <h2>Funding Composition</h2>
+        <canvas id="chart"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Bottom Line</h2>
+        <div class="bottom-line">
+          City operated a sustained “Disguised Funding Scheme” of sham sponsorship contracts. Owner funding was booked as commercial revenue, enabling the club to substantially exceed Premier League Profitability & Sustainability Rules and UEFA FFP limits over nine seasons. The Commission rejected the club’s explanations and found key senior figures gave false or dishonest evidence.
         </div>
-        <div class="card">
-          <h3>Regulatory Credibility</h3>
-          <p>Described as the most significant disciplinary case in Premier League history. Outcome will test the league’s ability to enforce rules against its most powerful clubs.</p>
-        </div>
-        <div class="card">
-          <h3>Ownership Structures</h3>
-          <p>Highlights risks in owner-funded sponsorships, especially with state-linked entities. May influence future rules on related-party transactions.</p>
-        </div>
-        <div class="card">
-          <h3>Process & Timing</h3>
-          <p>Appeal expected soon, decision early 2027. Sanctions hearing separate. City denies wrongdoing and argues material errors of law, principle, and fact.</p>
-        </div>
+        <p style="margin-top: 0.8rem; font-size: 0.82rem; color: var(--muted);">No sanctions have been imposed. Appeal is pending; decision expected early 2027. Sanctions hearing will follow separately.</p>
       </div>
     </div>
 
-    <div class="section link-card">
-      <h2>Source & Full Analysis</h2>
-      <p>Full redacted decision (958 pages + appendices):</p>
-      <a href="https://resources.premierleague.pulselive.com/premierleague/document/2026/12/06/9f3a0227-73b1-4456-8bba-c0b28e09bbfb/Full-decision-of-independent-Commission-regarding-MCFC-with-appendices-dated-18.09.26-Redacted.pdf" target="_blank">Download PDF</a>
-      <p style="margin-top: 1rem;">Detailed written analysis:</p>
-      <a href="https://github.com/sandalsoft/man-city-pl-commission-decision-analysis" target="_blank">View on GitHub</a>
+    <div class="panel">
+      <div class="tabs">
+        <div class="tab active" data-tab="summary">6-Point Summary</div>
+        <div class="tab" data-tab="implications">Implications</div>
+        <div class="tab" data-tab="sanctions">Sanctions & Damages</div>
+        <div class="tab" data-tab="status">Status & Next Steps</div>
+      </div>
+
+      <div id="summary" class="tab-pane active">
+        <div class="item">Independent Commission found all financial-rule charges and the majority of non-cooperation charges proven (114 of 115; only Charge 4(B) not proven) across 2009/10–2017/18.</div>
+        <div class="item">“Disguised Funding Scheme”: Abu Dhabi sponsorship agreements were shams. Sponsors paid only Base Fees (~£119m); ADUG paid Tagged Sums (~£831m). Club recorded ~£950m as commercial revenue.</div>
+        <div class="item">Artificial inflation of revenues and understatement of costs exceeded £900 million, producing substantial breaches of PL and UEFA financial rules.</div>
+        <div class="item">Key individuals (including City Football Group CEO Ferran Soriano and board member Simon Pearce) gave false, dishonest, or misleading evidence. Pearce directed the scheme; Soriano was in the circle of trust.</div>
+        <div class="item">Commission rejected the club’s alternative explanations (including the later “CPC Explanation”) as false and found concerted efforts to conceal the true position from auditors, the Premier League, and UEFA.</div>
+        <div class="item">No sanctions or punishments have been imposed. This is a liability decision only. Appeal is pending; sanctions hearing will follow separately.</div>
+      </div>
+
+      <div id="implications" class="tab-pane">
+        <div class="item"><strong>Competitive Integrity:</strong> If findings stand and significant sanctions follow (especially points deductions), past title races, European qualification, and the current landscape could be affected. The scale is unprecedented in English football.</div>
+        <div class="item"><strong>Regulatory Credibility:</strong> Described as the most significant disciplinary case in Premier League history. Outcome tests the league’s ability to enforce financial rules against its most powerful clubs.</div>
+        <div class="item"><strong>Ownership Structures:</strong> Highlights risks in owner-funded sponsorships, especially with state-linked entities. May influence future rules on related-party transactions and valuation of commercial deals.</div>
+        <div class="item"><strong>Process & Timing:</strong> Appeal expected soon, decision early 2027. Sanctions hearing is separate. City continues to deny wrongdoing and argues the ruling contains material errors of law, principle, and fact.</div>
+      </div>
+
+      <div id="sanctions" class="tab-pane">
+        <div class="warning-box">
+          <strong>No damages or punishment have been decided or imposed in this decision.</strong>
+        </div>
+        <div class="item">The document covers liability (the Charges) only. The Premier League has stated that the issue of sanction will be addressed later in a separate private hearing with the same independent Commission.</div>
+        <div class="item">Potential future sanctions could include points deductions, fines, or other measures, but nothing has been determined yet. There is no damages award in this regulatory process.</div>
+        <div class="item">Any outcome of the sanctions hearing will be published when the Premier League Rules permit.</div>
+      </div>
+
+      <div id="status" class="tab-pane">
+        <div class="item"><strong>Findings published:</strong> 6 December 2026. 114 of 115 charges proven.</div>
+        <div class="item"><strong>Appeal:</strong> Lodged by Manchester City in October. Hearing expected shortly. Decision anticipated in early 2027.</div>
+        <div class="item"><strong>Sanctions:</strong> Separate hearing not yet held. Will be private until publication is permitted.</div>
+        <div class="item"><strong>Club position:</strong> Continues to deny wrongdoing. Claims the ruling contains clear material errors of law, principle, and fact and is unsafe.</div>
+        <div class="item"><strong>Source document:</strong> 958-page full redacted decision + appendices.
+          <a class="link-btn" href="https://resources.premierleague.pulselive.com/premierleague/document/2026/12/06/9f3a0227-73b1-4456-8bba-c0b28e09bbfb/Full-decision-of-independent-Commission-regarding-MCFC-with-appendices-dated-18.09.26-Redacted.pdf" target="_blank">Open full PDF</a>
+        </div>
+      </div>
     </div>
 
     <div class="footer">
-      <p>Dashboard generated from the independent Commission’s full decision published 6 December 2026. Status as of that date: findings of breach published; appeal lodged and pending; sanctions not yet decided.</p>
-      <p>Manchester City continues to deny the allegations.</p>
+      Canvas app based on the independent Commission’s full decision (18 September 2026, published 6 December 2026).<br>
+      Status current as of publication. Manchester City continues to deny the allegations.
     </div>
   </div>
+
+  <script>
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    new Chart(document.getElementById('chart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['True Base Fees (Sponsors)', 'Disguised Owner Funding (ADUG)'],
+        datasets: [{
+          data: [119, 831],
+          backgroundColor: ['#6CABDD', '#1C2C5B'],
+          borderColor: '#0B1220',
+          borderWidth: 3,
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: '62%',
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#F1F5F9', padding: 16, font: { size: 12 } } },
+          tooltip: {
+            callbacks: {
+              label: ctx => ` £${ctx.raw}m`
+            }
+          }
+        }
+      }
+    });
+  </script>
 </body>
 </html>
